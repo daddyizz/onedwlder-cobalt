@@ -150,6 +150,7 @@ export const services = {
             "t/:postId",                 // legacy share links threads.com/t/CODE
             ":username/post/:postId",    // @user/post/CODE and user/post/CODE
             ":username/post/:postId/:slug",
+            "share/:shareId",            // share links threads.com/share/CODE
         ],
         altDomains: ["threads.net"],
     },

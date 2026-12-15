@@ -20,9 +20,26 @@ const postTitle = post => {
     return firstLine.length > 150 ? firstLine.slice(0, 150) : firstLine;
 }
 
-export default async function ({ postId, quality, dispatcher }) {
+export default async function ({ postId, shareId, quality, dispatcher }) {
     // the engine resolves everything from the bare shortcode, so the
     // username from the url (if any) is not needed
+
+    if (!postId && shareId) {
+        // share links (threads.com/share/CODE) carry no post shortcode;
+        // Threads answers crawlers with a redirect to the canonical post
+        // url, so resolve it the same way
+        try {
+            const res = await undiciFetch(`https://www.threads.com/share/${shareId}`, {
+                method: "GET",
+                redirect: "manual",
+                headers: { "user-agent": "facebookexternalhit/1.1" },
+                ...(dispatcher ? { dispatcher } : {})
+            });
+            const location = res.headers.get("location") || "";
+            postId = location.match(/\/post\/([A-Za-z0-9_-]+)/)?.[1];
+        } catch {}
+        if (!postId) return { error: "content.post.unavailable" };
+    }
 
     let result;
     try {

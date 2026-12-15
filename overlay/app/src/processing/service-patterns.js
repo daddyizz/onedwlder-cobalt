@@ -61,7 +61,8 @@ export const testers = {
         pattern.id?.length <= 6,
 
     "threads": pattern =>
-        pattern.postId?.length <= 30,
+        pattern.postId?.length <= 30 ||
+        pattern.shareId?.length <= 30,
 
     "tiktok": pattern =>
         pattern.postId?.length <= 21 ||
