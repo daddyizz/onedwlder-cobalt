@@ -46,12 +46,20 @@ async function refresh() {
 
 async function getToken() {
     if (cached && Date.now() - cached.at < CACHE_MS) return cached;
-    try {
-        return await refresh();
-    } catch (e) {
-        console.error("[pot-shim] refresh failed:", e.message);
-        if (cached) return cached; // stale token beats no token
-        throw e;
+    // No cache yet (container just started, bgutil may still be
+    // booting): keep retrying for up to ~2 minutes instead of
+    // failing fast, so cobalt's first session load waits and
+    // succeeds rather than leaving YouTube tokenless for 300s.
+    const deadline = Date.now() + 120000;
+    for (;;) {
+        try {
+            return await refresh();
+        } catch (e) {
+            console.error("[pot-shim] refresh failed:", e.message);
+            if (cached) return cached; // stale token beats no token
+            if (Date.now() > deadline) throw e;
+            await new Promise(r => setTimeout(r, 5000));
+        }
     }
 }
 
