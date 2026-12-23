@@ -58,7 +58,7 @@ ENV YOUTUBE_SESSION_SERVER=http://127.0.0.1:8080
 # bgutil mints web/mweb BotGuard tokens; MWEB is the client
 # yt-dlp+bgutil is proven with. Cobalt default WEB_EMBEDDED
 # returned video.unavailable for token-blocked videos.
-ENV YOUTUBE_SESSION_INNERTUBE_CLIENT=WEB
+ENV YOUTUBE_SESSION_INNERTUBE_CLIENT=ANDROID_VR
 
 USER node
 WORKDIR /app
