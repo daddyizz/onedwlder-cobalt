@@ -187,6 +187,22 @@ const getSubtitles = async (info, dispatcher, subtitleLang) => {
     }
 }
 
+
+// OneDwlder patch: googlevideo stream URLs extracted with a
+// PO-token session still 403 unless the token rides on the
+// stream URL itself as &pot= (what yt-dlp does for GVS).
+const withPot = (url) => {
+    try {
+        const pot = getYouTubeSession()?.potoken;
+        if (!pot || !url) return url;
+        const u = new URL(url);
+        if (!u.searchParams.has("pot")) u.searchParams.set("pot", pot);
+        return u.toString();
+    } catch {
+        return url;
+    }
+};
+
 export default async function (o) {
     const quality = o.quality === "max" ? 9000 : Number(o.quality);
 
@@ -563,6 +579,7 @@ export default async function (o) {
         if (!clientsWithNoCipher.includes(innertubeClient) && innertube) {
             urls = await audio.decipher(innertube.session.player);
         }
+        urls = withPot(urls);
 
         let cover = `https://i.ytimg.com/vi/${o.id}/maxresdefault.jpg`;
         const testMaxCover = await fetch(cover, { dispatcher: o.dispatcher })
@@ -614,6 +631,8 @@ export default async function (o) {
                 video = video.url;
                 audio = audio.url;
             }
+            video = withPot(video);
+            audio = withPot(audio);
         }
 
         filenameAttributes.qualityLabel = `${resolution}p`;
