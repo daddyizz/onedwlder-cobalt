@@ -220,12 +220,23 @@ export default async function (o) {
 
     // iOS client doesn't have adaptive formats of resolution >1080p,
     // so we use the WEB_EMBEDDED client instead for those cases
-    // OneDwlder patch: upstream only uses the PO-token session for
-    // >1080p, but YouTube now login-blocks many videos on the
-    // tokenless IOS client at every quality. When a session server
-    // is configured, always use it (client set below via
-    // YOUTUBE_SESSION_INNERTUBE_CLIENT, baked as MWEB in the image).
-    let useSession = Boolean(env.ytSessionServer) && !useHLS;
+    // OneDwlder note (23 Dec 2026): forcing the PO-token session
+    // at every quality was tried with MWEB/WEB/ANDROID_VR clients
+    // on Altare's datacenter IP — login-blocked videos stayed
+    // blocked and previously-working videos regressed to 0-byte
+    // streams. Upstream behaviour restored: session only >1080p,
+    // IOS client otherwise. Blocked-video route is HP2 yt-dlp.
+    let useSession =
+        env.ytSessionServer && (
+            (
+                !useHLS
+                && innertubeClient === "IOS"
+                && (
+                    (quality > 1080 && o.codec !== "h264")
+                    || (quality > 1080 && o.codec !== "vp9")
+                )
+            )
+        );
 
     // we can get subtitles reliably only from the iOS client
     if (o.subtitleLang) {
